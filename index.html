@@ -86,9 +86,10 @@ p{margin:0;max-width:32rem}
 .pi .to{font:2.4rem var(--script);color:var(--ps)}
 .sig{display:grid;justify-items:center;gap:.6rem;text-align:center;padding-top:.5rem}
 .sig .photo{border-color:var(--ps);box-shadow:0 0 0 5px rgba(193,18,47,.12);color:var(--ps)}
-footer{padding:2rem 1rem 3rem;text-align:center;font:1.5rem var(--script);color:var(--gd);position:relative;z-index:1}
+footer{padding:2rem 1rem 6.5rem;text-align:center;font:1.5rem var(--script);color:var(--gd);position:relative;z-index:1}
 /* controles */
-#mus{position:fixed;z-index:9;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);padding:.55rem 1rem;border-radius:99px;border:1px solid var(--gd);background:rgba(35,4,16,.75);color:var(--gd);font:600 1rem var(--serif);cursor:pointer;backdrop-filter:blur(6px)}
+#mus{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);padding:1rem 1.8rem;border-radius:99px;border:1px solid #f5dca0;background:linear-gradient(135deg,#f5dca0,var(--gd) 60%,#b8913f);color:#4a0a18;font:700 1.25rem var(--serif);cursor:pointer;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.5);animation:pulse 2.6s infinite;touch-action:manipulation}
+#mus.on{animation:none;background:rgba(35,4,16,.88);color:var(--gd);border-color:var(--gd)}
 #nav{position:fixed;z-index:9;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;transition:opacity .6s}
 body.lock #nav{opacity:0;pointer-events:none}
 #nav a{width:10px;height:10px;border-radius:50%;border:1px solid var(--gd);display:block;transition:.3s}
@@ -99,16 +100,18 @@ body.lock #nav{opacity:0;pointer-events:none}
 </head>
 <body class="lock">
 <canvas id="fx"></canvas>
-<button id="mus" aria-pressed="false">♪ Musique</button>
+<button id="mus" aria-pressed="false">🎹 Activer la musique</button>
 <nav id="nav" aria-label="Sections"><a href="#home" aria-label="Accueil"></a><a href="#time" aria-label="Nos deux mois"></a><a href="#story" aria-label="Comment tout a commencé"></a><a href="#crush" aria-label="Ce qui me fait craquer"></a><a href="#anime" aria-label="Notre histoire comme un animé"></a><a href="#letter" aria-label="La lettre"></a></nav>
 <input type="file" id="file" accept="image/*" hidden>
 <main>
 
 <section id="home">
+  <p class="sub rv in">🎧 Mets le son : une musique t’attend en bas de l’écran</p>
   <p class="sub rv in">60 jours, le début d’une belle histoire <span class="heart">❤️</span></p>
   <h1 class="rv in" style="--d:.3s">Pour ma Guisty 🍫❣️🧸</h1>
   <p class="lead rv in" style="--d:.8s">J’aurais pu t’écrire un simple message pour nos deux mois… Mais certaines personnes méritent bien plus que quelques lignes sur un écran.</p>
   <button class="btn rv in" id="go" style="--d:1.3s">Découvrir ma surprise ❤️</button>
+  <p class="sub rv in" style="--d:1.8s">🎹 Active la musique en bas de l’écran pour la vraie ambiance</p>
 </section>
 
 <section id="time">
@@ -180,18 +183,21 @@ body.lock #nav{opacity:0;pointer-events:none}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
-/* ===== PHOTOS : colle ici l’adresse (https://…) ou une image data: pour chaque photo ===== */
-const PHOTOS={p1:"",p2:"",p3:""};
+/* ===== PHOTOS : mets tes 3 images dans le dossier "assets" avec ces noms exacts ===== */
+const PHOTOS={p1:"assets/photo1.jpg",p2:"assets/photo2.jpg",p3:"assets/photo3.jpg"};
 const fileIn=$('#file');let cur=null;
+function placeholder(el){el.innerHTML='<span>📷<br>Photo '+el.dataset.n+'<small>Touche pour l’ajouter</small></span>'}
 function paint(el,src){
-  if(src){el.innerHTML='<img alt="Guisty" src="'+src+'">'}
-  else el.innerHTML='<span>📷<br>Photo '+el.dataset.n+'<small>Touche pour l’ajouter</small></span>';
+  if(!src){placeholder(el);return}
+  const im=new Image();im.alt='Guisty';
+  im.onerror=()=>{PHOTOS[el.dataset.k]='';placeholder(el)};
+  im.src=src;el.innerHTML='';el.appendChild(im);
 }
 $$('.photo').forEach(el=>{
-  let k=el.dataset.k,src=PHOTOS[k];
+  const k=el.dataset.k;let src=PHOTOS[k];
   if(!src){try{src=localStorage.getItem('guisty_'+k)}catch(e){}}
   paint(el,src);
-  el.onclick=()=>{if(PHOTOS[k])return;cur=el;fileIn.value='';fileIn.click()};
+  el.onclick=()=>{if(PHOTOS[el.dataset.k])return;cur=el;fileIn.value='';fileIn.click()};
 });
 fileIn.onchange=()=>{
   const f=fileIn.files[0];if(!f||!cur)return;
@@ -251,30 +257,52 @@ function draw(t){
 requestAnimationFrame(draw);
 
 /* ===== Musique douce (générée, lecture/pause manuelle) ===== */
-let ac,master,on=false,tm,i=0;
-const ch=[[261.63,329.63,392,523.25],[220,261.63,329.63,440],[174.61,220,261.63,349.23],[196,246.94,293.66,392]],pat=[0,1,2,3,2,1,3,2];
-function note(f,d,v,type){
-  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
-  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);
+/* Piano romantique : accords Am – F – C – G, mélodie lente, réverbération douce */
+let ac,master,on=false,tm,i=0,played=false;
+const CH=[{b:110,m:[220,261.63,329.63]},{b:87.31,m:[220,261.63,349.23]},{b:130.81,m:[261.63,329.63,392]},{b:98,m:[246.94,293.66,392]}];
+const MA=[[659.25,0,0,587.33,523.25,0,587.33,0],[698.46,0,0,659.25,587.33,0,523.25,0],[659.25,0,783.99,0,659.25,0,523.25,0],[587.33,0,0,493.88,587.33,0,0,0]];
+const MB=[[880,0,0,783.99,659.25,0,783.99,0],[880,0,0,698.46,659.25,0,587.33,0],[783.99,0,659.25,0,783.99,0,1046.5,0],[987.77,0,0,783.99,587.33,0,0,0]];
+const AR=[-1,0,1,2,1,2,1,0];
+function piano(f,d,v){
+  const t=ac.currentTime+Math.random()*.02,lp=ac.createBiquadFilter(),pn=ac.createStereoPanner?ac.createStereoPanner():null;
+  lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(f*9,6000),t);lp.frequency.exponentialRampToValueAtTime(Math.max(f*2,500),t+d*.8);
+  lp.connect(pn||master);if(pn){pn.pan.value=Math.max(-.6,Math.min(.6,Math.log2(f/260)*.25));pn.connect(master)}
+  [1,.55,.3,.17,.09,.05].forEach((a,k)=>[-1,1].forEach(s=>{
+    const o=ac.createOscillator(),g=ac.createGain(),dt=d/(1+k*.7);
+    o.type='sine';o.frequency.value=f*(k+1)*(1+.0005*k*k)*(1+s*.0007);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a*.5,t+.006);g.gain.exponentialRampToValueAtTime(v*a*.12,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+dt);
+    o.connect(g);g.connect(lp);o.start(t);o.stop(t+dt+.1);
+  }));
 }
 function tick(){
-  const c=ch[Math.floor(i/8)%4],k=i%8;
-  note(c[pat[k]],1.6,.5,'triangle');
-  if(k===0){note(c[0]/2,3.2,.6);note(c[2],3.2,.15)}
+  const bar=Math.floor(i/8)%8,k=i%8,c=CH[bar%4],h=.88+Math.random()*.24;
+  if(k===0)piano(c.b,4,.34*h);
+  else piano(c.m[AR[k]],2.2,.13*h);
+  const m=(bar<4?MA:MB)[bar%4][k];
+  if(m)piano(m,2.8,.26*h);
   i++;
 }
 function setupAudio(){
   const A=window.AudioContext||window.webkitAudioContext;ac=new A();
-  master=ac.createGain();master.gain.value=.16;
-  const dl=ac.createDelay(),fb=ac.createGain();dl.delayTime.value=.42;fb.gain.value=.4;
-  master.connect(ac.destination);master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(ac.destination);
+  master=ac.createGain();master.gain.value=.55;
+  const cv=ac.createConvolver(),n=ac.sampleRate*2.8,buf=ac.createBuffer(2,n,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let j=0;j<n;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/n,2.6)}
+  cv.buffer=buf;const wet=ac.createGain();wet.gain.value=.45;
+  master.connect(ac.destination);master.connect(cv);cv.connect(wet);wet.connect(ac.destination);
 }
+/* ===== MUSIQUE : mets ton fichier dans "assets" sous le nom musique.mp3 ===== */
+const MUSIC='assets/musique.mp3';
+const aud=new Audio();aud.loop=true;aud.preload='auto';aud.src=MUSIC;
+let fileOK=true,mode='';aud.addEventListener('error',()=>{fileOK=false});
 $('#mus').onclick=async function(){
   try{
-    if(!ac)setupAudio();
-    if(!on){await ac.resume();tick();tm=setInterval(tick,520);on=true}
-    else{clearInterval(tm);await ac.suspend();on=false}
+    if(!on){
+      if(fileOK){try{await aud.play();mode='file';on=true}catch(e){fileOK=false}}
+      if(!on){if(!ac)setupAudio();await ac.resume();tick();tm=setInterval(tick,520);mode='synth';on=true}
+    }else{
+      if(mode==='file')aud.pause();else{clearInterval(tm);await ac.suspend()}
+      on=false;
+    }
     this.textContent=on?'❚❚ Pause':'♪ Musique';this.setAttribute('aria-pressed',on);
   }catch(e){}
 };

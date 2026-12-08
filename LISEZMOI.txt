@@ -1,0 +1,23 @@
+SITE POUR GUISTY — MODE D'EMPLOI (VS Code)
+
+Dossier :
+  index.html
+  assets/
+    photo1.jpg   (cadre « Ce qui me fait craquer chez toi »)
+    photo2.jpg   (cadre « Saison 1 — Épisode 60 »)
+    photo3.jpg   (médaillon près de la lettre)
+    musique.mp3  (ta musique)
+
+1. Dézippe le dossier et ouvre-le dans VS Code (Fichier > Ouvrir le dossier).
+2. Copie tes 3 photos dans "assets" et renomme-les exactement : photo1.jpg, photo2.jpg, photo3.jpg
+   (autre format, ex. .png ? Change le nom dans index.html, ligne « const PHOTOS »).
+3. Copie ta musique dans "assets" sous le nom musique.mp3
+   (autre nom ? Change-le dans index.html, ligne « const MUSIC »).
+4. Pour voir le résultat : clic droit sur index.html > « Open with Live Server »
+   (extension Live Server), ou double-clique simplement sur index.html.
+
+Si un fichier manque : l'emplacement photo affiche « Touche pour l'ajouter »,
+et le bouton Musique joue une mélodie douce générée à la place.
+
+Pour l'envoyer à Guisty : mets le dossier entier en ligne (Netlify Drop, GitHub Pages, Vercel…)
+puis partage le lien. Pense à envoyer aussi le dossier « assets ».
