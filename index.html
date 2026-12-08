@@ -291,7 +291,7 @@ function setupAudio(){
   master.connect(ac.destination);master.connect(cv);cv.connect(wet);wet.connect(ac.destination);
 }
 /* ===== MUSIQUE : mets ton fichier dans "assets" sous le nom musique.mp3 ===== */
-const MUSIC='assets/musique.mp3';
+const MUSIC='M_-_Indila_-Love_Story_Version_Orchestrale_(mp3.pm)_bass_boosted.mp3';
 const aud=new Audio();aud.loop=true;aud.preload='auto';aud.src=MUSIC;
 let fileOK=true,mode='';aud.addEventListener('error',()=>{fileOK=false});
 $('#mus').onclick=async function(){
